@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b0f19" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="AR Adventure" />
+  <link id="pwaManifestLink" rel="manifest" />
+  <link id="appleTouchIconLink" rel="apple-touch-icon" />
+  <title>AR Adventure — Web Game Launcher</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            surface: '#0b0f19',
+            card: '#121826',
+            cardHover: '#192236',
+            accent: '#6366f1',
+            accent2: '#22d3ee'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Custom scrollbar & subtle app-like chrome */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0b0f19; }
+    ::-webkit-scrollbar-thumb { background: #263148; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3b4b6e; }
+    .glass { backdrop-filter: blur(14px); background: rgba(18, 24, 38, 0.78); }
+  </style>
+</head>
+<body class="bg-surface text-slate-100 min-h-screen flex flex-col selection:bg-indigo-500/30 selection:text-indigo-200">
+
+  <!-- Top App Bar -->
+  <header class="sticky top-0 z-30 glass border-b border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="relative w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 via-purple-500 to-cyan-400 flex items-center justify-center shadow-lg shadow-indigo-500/25 shrink-0">
+          <!-- AR Adventure SVG Logo -->
+          <svg class="w-6 h-6 text-white" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <path d="M6 11V7a1 1 0 0 1 1-1h4M21 6h4a1 1 0 0 1 1 1v4M26 21v4a1 1 0 0 1-1 1h-4M11 26H7a1 1 0 0 1-1-1v-4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M16 9.5l5.5 13h-3.1l-1.1-2.8h-2.6l-1.1 2.8h-3.1L16 9.5Zm0 5.4-1 2.5h2l-1-2.5Z" fill="currentColor"/>
+            <circle cx="23.5" cy="8.5" r="2.2" fill="#22d3ee"/>
+          </svg>
+        </div>
+        <div class="truncate">
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-none">AR Adventure</h1>
+            <span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-cyan-400/15 text-cyan-300 border border-cyan-400/30">AR</span>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-0.5 hidden sm:block">Launcher &amp; Koleksi Web Game</p>
+        </div>
+      </div>
+
+      <!-- Search -->
+      <div class="flex-1 max-w-md hidden md:block">
+        <div class="relative">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3" stroke-linecap="round"/>
+          </svg>
+          <input id="searchInput" type="search" placeholder="Cari game, tag, atau genre..."
+            class="w-full bg-slate-900/90 border border-slate-800 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 rounded-xl pl-10 pr-4 py-2 text-sm outline-none transition" />
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="installAppBtn" title="Pasang ke Layar Utama"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/35 text-cyan-200 text-xs font-semibold transition cursor-pointer">
+          <span>📲</span>
+          <span class="hidden sm:inline">Layar Utama</span>
+        </button>
+        <button id="openAddModalBtn"
+          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.98] text-white text-sm font-semibold shadow-md shadow-indigo-600/25 transition cursor-pointer">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M12 5v14M5 12h14" stroke-linecap="round"/>
+          </svg>
+          <span>Tambah Game</span>
+        </button>
+        <button id="exportBtn" title="Export koleksi JSON"
+          class="p-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 transition cursor-pointer">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Layout -->
+  <div class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex flex-col lg:flex-row gap-6">
+
+    <!-- Sidebar (App Navigation) -->
+    <aside class="lg:w-60 shrink-0 flex lg:flex-col gap-2 overflow-x-auto pb-2 lg:pb-0">
+      <nav class="flex lg:flex-col gap-1.5 w-full" id="navTabs">
+        <button data-filter="all" class="nav-btn active flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium bg-indigo-600/15 text-indigo-300 border border-indigo-500/30 whitespace-nowrap cursor-pointer">
+          <span class="flex items-center gap-2.5">🎮 Semua Game</span>
+          <span id="countAll" class="text-xs px-2 py-0.5 rounded-full bg-indigo-500/20">0</span>
+        </button>
+        <button data-filter="favorites" class="nav-btn flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-900 border border-transparent whitespace-nowrap cursor-pointer">
+          <span class="flex items-center gap-2.5">⭐ Favorit</span>
+          <span id="countFav" class="text-xs px-2 py-0.5 rounded-full bg-slate-800">0</span>
+        </button>
+        <button data-filter="recent" class="nav-btn flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-900 border border-transparent whitespace-nowrap cursor-pointer">
+          <span class="flex items-center gap-2.5">🕒 Terakhir Main</span>
+          <span id="countRecent" class="text-xs px-2 py-0.5 rounded-full bg-slate-800">0</span>
+        </button>
+        <button data-filter="custom" class="nav-btn flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-900 border border-transparent whitespace-nowrap cursor-pointer">
+          <span class="flex items-center gap-2.5">🧩 Game Kustom</span>
+          <span id="countCustom" class="text-xs px-2 py-0.5 rounded-full bg-slate-800">0</span>
+        </button>
+      </nav>
+
+      <!-- Mini Stats Card -->
+      <div class="hidden lg:block mt-4 p-4 rounded-2xl bg-card border border-slate-800/80 space-y-3">
+        <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">Status Library</div>
+        <div class="flex items-center justify-between text-sm">
+          <span class="text-slate-400">Total Sesi</span>
+          <span id="totalPlays" class="font-bold text-cyan-400">0</span>
+        </div>
+        <div class="text-[11px] text-slate-500 leading-relaxed">
+          Data game kustom, favorit, dan riwayat disimpan otomatis di <code class="text-slate-300">localStorage</code>.
+        </div>
+        <button id="resetLibraryBtn" class="w-full py-2 rounded-xl text-xs font-medium text-rose-300 hover:bg-rose-500/10 border border-rose-500/20 transition cursor-pointer">
+          Reset ke Default
+        </button>
+      </div>
+    </aside>
+
+    <!-- Catalog Area -->
+    <main class="flex-1 min-w-0 space-y-5">
+      <!-- Mobile Search -->
+      <div class="md:hidden">
+        <input id="mobileSearchInput" type="search" placeholder="Cari game..."
+          class="w-full bg-card border border-slate-800 focus:border-indigo-500 rounded-xl px-4 py-2.5 text-sm outline-none" />
+      </div>
+
+      <!-- Category Chips -->
+      <div class="flex items-center gap-2 overflow-x-auto pb-1" id="categoryChips"></div>
+
+      <!-- Toast / Banner -->
+      <div id="toast" class="hidden px-4 py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-200 text-sm flex items-center justify-between">
+        <span id="toastText"></span>
+        <button id="toastClose" class="text-xs underline ml-4 cursor-pointer">Tutup</button>
+      </div>
+
+      <!-- Games Grid -->
+      <section id="gamesGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4"></section>
+
+      <!-- Empty State -->
+      <div id="emptyState" class="hidden text-center py-16 px-4 rounded-2xl bg-card border border-slate-800/80">
+        <div class="text-4xl mb-3">🕹️</div>
+        <h2 class="text-lg font-bold">Tidak ada game yang cocok</h2>
+        <p class="text-sm text-slate-400 mt-1">Coba ubah filter atau klik <span class="text-indigo-400 font-medium">Tambah Game</span> untuk memasukkan web game baru.</p>
+      </div>
+    </main>
+  </div>
+
+  <!-- Game Player Modal / Launcher Window -->
+  <div id="playerModal" class="fixed inset-0 z-50 hidden bg-slate-950/90 backdrop-blur-md flex flex-col">
+    <!-- Launcher Toolbar -->
+    <div class="h-14 px-4 sm:px-6 bg-card border-b border-slate-800 flex items-center justify-between gap-3 shrink-0">
+      <div class="flex items-center gap-3 min-w-0">
+        <span id="playerIcon" class="text-2xl">🎮</span>
+        <div class="truncate">
+          <div id="playerTitle" class="font-bold text-sm sm:text-base truncate">Judul Game</div>
+          <div id="playerMeta" class="text-[11px] text-slate-400 truncate">Kategori</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="reloadGameBtn" title="Muat ulang" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium cursor-pointer">↻ Reload</button>
+        <button id="fullscreenGameBtn" title="Layar penuh" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium cursor-pointer">⛶ Fullscreen</button>
+        <button id="closePlayerBtn" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold cursor-pointer">✕ Keluar</button>
+      </div>
+    </div>
+
+    <!-- Iframe Container -->
+    <div id="playerFrameWrap" class="flex-1 relative bg-black">
+      <iframe id="gameIframe" class="w-full h-full border-0" sandbox="allow-scripts allow-same-origin allow-forms allow-pointer-lock"></iframe>
+      <div id="iframeFallback" class="hidden absolute inset-0 flex items-center justify-center p-6 text-center bg-slate-950/95">
+        <div class="max-w-md space-y-3">
+          <div class="text-3xl">⚠️</div>
+          <h3 class="font-bold text-lg">Game mungkin memblokir embed (X-Frame-Options)</h3>
+          <p class="text-sm text-slate-400">Beberapa situs web game tidak mengizinkan dimuat di dalam iframe. Anda bisa membukanya di tab baru.</p>
+          <a id="openExternalLink" target="_blank" rel="noopener noreferrer"
+            class="inline-block px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-sm font-semibold">Buka di Tab Baru ↗</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add / Edit Game Modal -->
+  <div id="addModal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-lg rounded-2xl bg-card border border-slate-800 shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between">
+        <h2 class="font-bold text-lg">Tambah Web Game ke Library</h2>
+        <button id="closeAddModalBtn" class="text-slate-400 hover:text-white text-xl leading-none cursor-pointer">&times;</button>
+      </div>
+
+      <form id="addGameForm" class="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-400 mb-1">Emoji</label>
+            <input name="icon" type="text" value="🕹️" maxlength="4" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-center text-lg outline-none focus:border-indigo-500" />
+          </div>
+          <div class="sm:col-span-3">
+            <label class="block text-xs font-medium text-slate-400 mb-1">Nama Game *</label>
+            <input name="title" type="text" required placeholder="Contoh: Neon Racer" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-sm outline-none focus:border-indigo-500" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-400 mb-1">Kategori</label>
+            <select name="category" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm outline-none focus:border-indigo-500">
+              <option value="Arcade">Arcade</option>
+              <option value="Puzzle">Puzzle</option>
+              <option value="Action">Action</option>
+              <option value="Strategy">Strategy</option>
+              <option value="Retro">Retro</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-400 mb-1">Sumber</label>
+            <select id="sourceTypeSelect" name="sourceType" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm outline-none focus:border-indigo-500">
+              <option value="url">URL Web Game (iframe)</option>
+              <option value="html">Kode HTML Standalone</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="urlFieldWrap">
+          <label class="block text-xs font-medium text-slate-400 mb-1">URL Web Game *</label>
+          <input name="url" type="url" placeholder="https://example.com/game" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-sm outline-none focus:border-indigo-500" />
+        </div>
+
+        <div id="htmlFieldWrap" class="hidden">
+          <label class="block text-xs font-medium text-slate-400 mb-1">Kode HTML Lengkap *</label>
+          <textarea name="htmlCode" rows="5" placeholder="<!DOCTYPE html><html>...</html>" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-xs font-mono outline-none focus:border-indigo-500"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-slate-400 mb-1">Deskripsi Singkat</label>
+          <textarea name="description" rows="2" placeholder="Kontrol, fitur, atau catatan game..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-sm outline-none focus:border-indigo-500"></textarea>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="cancelAddBtn" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-medium cursor-pointer">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-sm font-semibold cursor-pointer">Simpan ke Library</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Install / Home Screen Guide Modal -->
+  <div id="installModal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-2xl bg-card border border-slate-800 shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between">
+        <h2 class="font-bold text-base">Pasang AR Adventure ke Layar Utama</h2>
+        <button id="closeInstallModalBtn" class="text-slate-400 hover:text-white text-xl leading-none cursor-pointer">&times;</button>
+      </div>
+      <div class="p-6 space-y-4 text-sm text-slate-300">
+        <div class="flex items-center justify-between gap-2 rounded-xl bg-slate-950/80 border border-slate-800 px-3.5 py-2.5 text-xs">
+          <span class="text-slate-400">Status Origin:</span>
+          <span id="originStatusBadge" class="font-semibold text-amber-300">Memeriksa...</span>
+        </div>
+        <p class="text-xs text-slate-400 leading-relaxed">
+          Agar tombol <span class="text-cyan-300 font-semibold">Layar Utama</span> muncul otomatis sebagai aplikasi PWA, file ini harus dibuka lewat <span class="text-slate-100 font-medium">HTTPS</span> (atau <code class="text-cyan-300">localhost</code>), bukan preview terblokir atau <code class="text-slate-100">file://</code>.
+        </p>
+        <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-3.5 space-y-1.5">
+          <div class="font-semibold text-white text-xs uppercase tracking-wider">Android / Chrome / Edge</div>
+          <p class="text-xs text-slate-400">Buka menu <span class="text-slate-200">⋮</span> → <span class="text-slate-200">Tambahkan ke layar utama</span> atau <span class="text-slate-200">Instal aplikasi</span>.</p>
+        </div>
+        <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-3.5 space-y-1.5">
+          <div class="font-semibold text-white text-xs uppercase tracking-wider">iPhone / iPad (Safari)</div>
+          <p class="text-xs text-slate-400">Tap ikon <span class="text-slate-200">Share</span> → gulir ke bawah → <span class="text-slate-200">Tambah ke Layar Utama</span>.</p>
+        </div>
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <button id="copyOriginBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold cursor-pointer">Salin URL</button>
+          <button id="okInstallModalBtn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold cursor-pointer">Mengerti</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ArcadeHub - Web Game Launcher & Collection Manager
+     * Includes 3 built-in playable mini web games (HTML blob/srcdoc) + support for external URLs & custom HTML.
+     */
+    const STORAGE_KEY = 'arcadehub_library_v1';
+
+    // Generate AR Adventure SVG icon data URL for PWA manifest & Apple touch icon
+    const AR_ICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#6366f1"/><stop offset="55%" stop-color="#a855f7"/><stop offset="100%" stop-color="#22d3ee"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#g)"/><path d="M96 176v-64a16 16 0 0 1 16-16h64M336 96h64a16 16 0 0 1 16 16v64M416 336v64a16 16 0 0 1-16 16h-64M176 416h-64a16 16 0 0 1-16-16v-64" fill="none" stroke="#fff" stroke-width="34" stroke-linecap="round"/><path d="M256 146l92 220h-52l-18-46h-44l-18 46h-52l92-220Zm0 92-18 44h36l-18-44Z" fill="#fff"/><circle cx="378" cy="134" r="34" fill="#22d3ee"/></svg>`;
+    const AR_ICON_URL = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(AR_ICON_SVG);
+
+    function setupPwa() {
+      try {
+        const appleLink = document.getElementById('appleTouchIconLink');
+        if (appleLink) appleLink.href = AR_ICON_URL;
+
+        const manifest = {
+          name: 'AR Adventure — Web Game Launcher',
+          short_name: 'AR Adventure',
+          start_url: './',
+          scope: './',
+          display: 'standalone',
+          background_color: '#0b0f19',
+          theme_color: '#0b0f19',
+          icons: [
+            { src: AR_ICON_URL, sizes: '192x192 512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+          ]
+        };
+        const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const manifestLink = document.getElementById('pwaManifestLink');
+        if (manifestLink) manifestLink.href = URL.createObjectURL(manifestBlob);
+
+        // Register a minimal Service Worker only on secure origins (HTTPS / localhost)
+        const isSecure = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+        if (isSecure && 'serviceWorker' in navigator) {
+          const swCode = `
+            self.addEventListener('install', () => self.skipWaiting());
+            self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+            self.addEventListener('fetch', event => {
+              if (event.request.method !== 'GET') return;
+              event.respondWith(fetch(event.request).catch(() => caches.match(event.request)));
+            });
+          `;
+          const swUrl = URL.createObjectURL(new Blob([swCode], { type: 'text/javascript' }));
+          navigator.serviceWorker.register(swUrl).catch(() => {});
+        }
+      } catch (err) {
+        console.warn('PWA setup skipped:', err);
+      }
+    }
+    setupPwa();
+
+    // Deferred install prompt for Add to Home Screen
+    let deferredInstallPrompt = null;
+    const installAppBtn = document.getElementById('installAppBtn');
+    const installModal = document.getElementById('installModal');
+    const originStatusBadge = document.getElementById('originStatusBadge');
+
+    function updateOriginStatus() {
+      if (!originStatusBadge) return;
+      const isSecure = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+      const inIframe = window.self !== window.top;
+      if (isSecure && !inIframe) {
+        originStatusBadge.textContent = 'Siap PWA (HTTPS)';
+        originStatusBadge.className = 'font-semibold text-emerald-300';
+      } else if (inIframe) {
+        originStatusBadge.textContent = 'Preview (Iframe)';
+        originStatusBadge.className = 'font-semibold text-amber-300';
+      } else {
+        originStatusBadge.textContent = location.protocol || 'Non-HTTPS';
+        originStatusBadge.className = 'font-semibold text-rose-300';
+      }
+    }
+    updateOriginStatus();
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      installAppBtn?.classList.remove('hidden');
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      showToast('AR Adventure berhasil dipasang ke Layar Utama!');
+    });
+
+    installAppBtn?.addEventListener('click', async () => {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        if (choice?.outcome === 'accepted') {
+          showToast('Memasang AR Adventure ke Layar Utama...');
+        }
+      } else {
+        updateOriginStatus();
+        installModal?.classList.remove('hidden');
+      }
+    });
+
+    document.getElementById('copyOriginBtn')?.addEventListener('click', () => {
+      const temp = document.createElement('textarea');
+      temp.value = location.href;
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand('copy');
+        showToast('URL halaman berhasil disalin.');
+      } catch (_) {
+        showToast('Salin URL secara manual dari address bar.');
+      }
+      document.body.removeChild(temp);
+    });
+
+    document.getElementById('closeInstallModalBtn')?.addEventListener('click', () => installModal?.classList.add('hidden'));
+    document.getElementById('okInstallModalBtn')?.addEventListener('click', () => installModal?.classList.add('hidden'));
+
+    // Built-in playable mini games using srcdoc so everything runs offline & self-contained
+    const BUILTIN_GAMES = [
+      {
+        id: 'snake-neon',
+        title: 'Neon Snake',
+        icon: '🐍',
+        category: 'Arcade',
+        description: 'Game ular klasik dengan efek neon. Gunakan tombol panah atau WASD.',
+        sourceType: 'html',
+        builtin: true,
+        favorite: true,
+        plays: 0,
+        lastPlayed: null,
+        htmlCode: `<!DOCTYPE html><html><head><style>
+          body{margin:0;background:#070b14;color:#e2e8f0;font-family:system-ui;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh}
+          canvas{background:#0f172a;border:2px solid #38bdf8;border-radius:12px;box-shadow:0 0 30px rgba(56,189,248,.25)}
+          .hud{margin-bottom:10px;font-weight:700;display:flex;gap:20px}
+        </style></head><body>
+          <div class="hud"><div>Skor: <span id="s">0</span></div><div>Best: <span id="b">0</span></div></div>
+          <canvas id="c" width="380" height="380"></canvas>
+          <script>
+            const c=document.getElementById('c'),ctx=c.getContext('2d'),sz=20;
+            let snake=[{x:9,y:9}],dir={x:1,y:0},food={x:14,y:9},score=0,best=+(localStorage.snakeBest||0);
+            document.getElementById('b').textContent=best;
+            addEventListener('keydown',e=>{
+              const k=e.key.toLowerCase();
+              if((k==='arrowup'||k==='w')&&dir.y!==1)dir={x:0,y:-1};
+              if((k==='arrowdown'||k==='s')&&dir.y!==-1)dir={x:0,y:1};
+              if((k==='arrowleft'||k==='a')&&dir.x!==1)dir={x:-1,y:0};
+              if((k==='arrowright'||k==='d')&&dir.x!==-1)dir={x:1,y:0};
+            });
+            function reset(){snake=[{x:9,y:9}];dir={x:1,y:0};score=0;document.getElementById('s').textContent=0;}
+            setInterval(()=>{
+              const head={x:snake[0].x+dir.x,y:snake[0].y+dir.y};
+              if(head.x<0||head.y<0||head.x>=19||head.y>=19||snake.some(p=>p.x===head.x&&p.y===head.y))return reset();
+              snake.unshift(head);
+              if(head.x===food.x&&head.y===food.y){
+                score++;document.getElementById('s').textContent=score;
+                if(score>best){best=score;localStorage.snakeBest=best;document.getElementById('b').textContent=best;}
+                food={x:Math.floor(Math.random()*19),y:Math.floor(Math.random()*19)};
+              } else snake.pop();
+              ctx.clearRect(0,0,380,380);
+              ctx.fillStyle='#f43f5e';ctx.fillRect(food.x*sz+2,food.y*sz+2,sz-4,sz-4);
+              snake.forEach((p,i)=>{ctx.fillStyle=i?'#22d3ee':'#818cf8';ctx.fillRect(p.x*sz+1,p.y*sz+1,sz-2,sz-2);});
+            },115);
+          <\/script></body></html>`
+      },
+      {
+        id: 'click-blitz',
+        title: 'Aim Blitz 15s',
+        icon: '🎯',
+        category: 'Action',
+        description: 'Klik target sebanyak mungkin sebelum waktu 15 detik habis.',
+        sourceType: 'html',
+        builtin: true,
+        favorite: false,
+        plays: 0,
+        lastPlayed: null,
+        htmlCode: `<!DOCTYPE html><html><head><style>
+          body{margin:0;background:#0b1020;color:#fff;font-family:system-ui;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;user-select:none}
+          #arena{position:relative;width:420px;height:300px;background:#111936;border:1px solid #334155;border-radius:16px;overflow:hidden}
+          #target{position:absolute;width:46px;height:46px;border-radius:50%;background:radial-gradient(circle,#fef08a,#f97316);cursor:pointer;box-shadow:0 0 20px rgba(249,115,22,.6)}
+          button{margin-top:12px;padding:8px 16px;border-radius:10px;border:0;background:#6366f1;color:#fff;font-weight:700;cursor:pointer}
+        </style></head><body>
+          <div style="display:flex;gap:20px;margin-bottom:10px;font-weight:700">
+            <div>Skor: <span id="score">0</span></div>
+            <div>Waktu: <span id="time">15.0</span>s</div>
+          </div>
+          <div id="arena"><div id="target"></div></div>
+          <button onclick="start()">Mulai Ulang</button>
+          <script>
+            let score=0,left=15,timer,active=true;
+            const t=document.getElementById('target'),a=document.getElementById('arena');
+            function move(){
+              if(!active)return;
+              t.style.left=Math.random()*(a.clientWidth-50)+'px';
+              t.style.top=Math.random()*(a.clientHeight-50)+'px';
+            }
+            t.onclick=()=>{if(!active)return;score++;document.getElementById('score').textContent=score;move();};
+            function start(){
+              clearInterval(timer);score=0;left=15;active=true;
+              document.getElementById('score').textContent=0;move();
+              timer=setInterval(()=>{
+                left-=0.1;document.getElementById('time').textContent=Math.max(0,left).toFixed(1);
+                if(left<=0){clearInterval(timer);active=false;t.style.display='none';}
+              },100);
+            }
+            t.addEventListener('pointerdown',()=>{t.style.display='block';});
+            start();
+          <\/script></body></html>`
+      },
+      {
+        id: 'memory-cards',
+        title: 'Emoji Memory',
+        icon: '🃏',
+        category: 'Puzzle',
+        description: 'Cocokkan semua pasangan emoji dalam langkah sesedikit mungkin.',
+        sourceType: 'html',
+        builtin: true,
+        favorite: false,
+        plays: 0,
+        lastPlayed: null,
+        htmlCode: `<!DOCTYPE html><html><head><style>
+          body{margin:0;background:#090d16;color:#f8fafc;font-family:system-ui;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh}
+          .grid{display:grid;grid-template-columns:repeat(4,72px);gap:10px}
+          .card{height:72px;border-radius:14px;background:#1e293b;border:1px solid #334155;font-size:32px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:.15s}
+          .card.open,.card.done{background:#312e81;border-color:#818cf8}
+          button{margin-top:14px;padding:8px 16px;border-radius:10px;border:0;background:#06b6d4;color:#052e16;font-weight:700;cursor:pointer}
+        </style></head><body>
+          <div style="margin-bottom:10px;font-weight:700">Langkah: <span id="moves">0</span></div>
+          <div class="grid" id="grid"></div>
+          <button onclick="init()">Acak Ulang</button>
+          <script>
+            const emojis=['🚀','🍕','🐱','⚡','🎸','💎','🔥','🌈'];
+            let deck=[],first=null,lock=false,moves=0;
+            function init(){
+              moves=0;first=null;lock=false;document.getElementById('moves').textContent=0;
+              deck=[...emojis,...emojis].sort(()=>Math.random()-.5);
+              const g=document.getElementById('grid');g.innerHTML='';
+              deck.forEach((em,i)=>{
+                const d=document.createElement('div');d.className='card';d.dataset.em=em;
+                d.onclick=()=>{
+                  if(lock||d.classList.contains('open')||d.classList.contains('done'))return;
+                  d.textContent=em;d.classList.add('open');
+                  if(!first){first=d;return;}
+                  moves++;document.getElementById('moves').textContent=moves;
+                  if(first.dataset.em===d.dataset.em){
+                    first.classList.add('done');d.classList.add('done');first=null;
+                  } else {
+                    lock=true;const prev=first;first=null;
+                    setTimeout(()=>{prev.textContent='';d.textContent='';prev.classList.remove('open');d.classList.remove('open');lock=false;},550);
+                  }
+                };
+                g.appendChild(d);
+              });
+            }
+            init();
+          <\/script></body></html>`
+      }
+    ];
+
+    let library = [];
+    let activeNav = 'all';
+    let activeCategory = 'Semua';
+    let searchQuery = '';
+    let currentPlayingGame = null;
+
+    function loadLibrary() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          library = structuredClone(BUILTIN_GAMES);
+          saveLibrary();
+        } else {
+          library = JSON.parse(raw);
+        }
+      } catch (err) {
+        console.error('Gagal memuat library:', err);
+        library = structuredClone(BUILTIN_GAMES);
+      }
+    }
+
+    function saveLibrary() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(library));
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      toast.classList.remove('hidden');
+    }
+
+    function renderCategories() {
+      const cats = ['Semua', ...new Set(library.map(g => g.category || 'Arcade'))];
+      const wrap = document.getElementById('categoryChips');
+      wrap.innerHTML = cats.map(cat => {
+        const active = cat === activeCategory;
+        return `<button data-cat="${cat}" class="cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold border transition whitespace-nowrap cursor-pointer ${
+          active
+            ? 'bg-cyan-400/15 text-cyan-300 border-cyan-400/40'
+            : 'bg-card text-slate-400 border-slate-800 hover:text-slate-200'
+        }">${cat}</button>`;
+      }).join('');
+      wrap.querySelectorAll('.cat-btn').forEach(btn => {
+        btn.onclick = () => { activeCategory = btn.dataset.cat; render(); };
+      });
+    }
+
+    function updateCounts() {
+      const favCount = library.filter(g => g.favorite).length;
+      const recentCount = library.filter(g => g.lastPlayed).length;
+      const customCount = library.filter(g => !g.builtin).length;
+      const totalPlays = library.reduce((acc, g) => acc + (g.plays || 0), 0);
+
+      document.getElementById('countAll').textContent = library.length;
+      document.getElementById('countFav').textContent = favCount;
+      document.getElementById('countRecent').textContent = recentCount;
+      document.getElementById('countCustom').textContent = customCount;
+      document.getElementById('totalPlays').textContent = totalPlays;
+    }
+
+    function getFilteredGames() {
+      return library.filter(g => {
+        if (activeNav === 'favorites' && !g.favorite) return false;
+        if (activeNav === 'recent' && !g.lastPlayed) return false;
+        if (activeNav === 'custom' && g.builtin) return false;
+        if (activeCategory !== 'Semua' && g.category !== activeCategory) return false;
+        if (searchQuery) {
+          const hay = `${g.title} ${g.category} ${g.description || ''}`.toLowerCase();
+          if (!hay.includes(searchQuery.toLowerCase())) return false;
+        }
+        return true;
+      }).sort((a, b) => {
+        if (activeNav === 'recent') return (b.lastPlayed || 0) - (a.lastPlayed || 0);
+        return 0;
+      });
+    }
+
+    function renderGrid() {
+      const list = getFilteredGames();
+      const grid = document.getElementById('gamesGrid');
+      const empty = document.getElementById('emptyState');
+
+      if (!list.length) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      grid.innerHTML = list.map(game => `
+        <article class="group rounded-2xl bg-card hover:bg-cardHover border border-slate-800/90 hover:border-indigo-500/40 p-5 flex flex-col justify-between transition shadow-sm">
+          <div>
+            <div class="flex items-start justify-between gap-3 mb-3">
+              <div class="w-12 h-12 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-center text-2xl group-hover:scale-105 transition">
+                ${game.icon || '🎮'}
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button data-fav="${game.id}" title="Favorit" class="p-1.5 rounded-lg hover:bg-slate-800 text-sm cursor-pointer">
+                  ${game.favorite ? '⭐' : '☆'}
+                </button>
+                ${!game.builtin ? `<button data-del="${game.id}" title="Hapus" class="p-1.5 rounded-lg hover:bg-rose-500/15 text-slate-400 hover:text-rose-300 text-xs cursor-pointer">🗑</button>` : ''}
+              </div>
+            </div>
+            <div class="flex items-center gap-2 mb-1">
+              <h3 class="font-bold text-base truncate">${escapeHtml(game.title)}</h3>
+              <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 shrink-0">${escapeHtml(game.category || 'Arcade')}</span>
+            </div>
+            <p class="text-xs text-slate-400 line-clamp-2 min-h-[2rem]">${escapeHtml(game.description || 'Web game siap dimainkan di launcher.')}</p>
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-slate-800/70 flex items-center justify-between gap-2">
+            <span class="text-[11px] text-slate-500">${game.plays || 0}x dimainkan</span>
+            <button data-play="${game.id}" class="px-4 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition cursor-pointer">
+              ▶ Mainkan
+            </button>
+          </div>
+        </article>
+      `).join('');
+
+      grid.querySelectorAll('[data-play]').forEach(btn => btn.onclick = () => launchGame(btn.dataset.play));
+      grid.querySelectorAll('[data-fav]').forEach(btn => {
+        btn.onclick = () => {
+          const g = library.find(item => item.id === btn.dataset.fav);
+          if (g) { g.favorite = !g.favorite; saveLibrary(); render(); }
+        };
+      });
+      grid.querySelectorAll('[data-del]').forEach(btn => {
+        btn.onclick = () => {
+          library = library.filter(item => item.id !== btn.dataset.del);
+          saveLibrary();
+          render();
+          showToast('Game kustom dihapus dari library.');
+        };
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function launchGame(id) {
+      const game = library.find(g => g.id === id);
+      if (!game) return;
+      currentPlayingGame = game;
+      game.plays = (game.plays || 0) + 1;
+      game.lastPlayed = Date.now();
+      saveLibrary();
+      render();
+
+      document.getElementById('playerIcon').textContent = game.icon || '🎮';
+      document.getElementById('playerTitle').textContent = game.title;
+      document.getElementById('playerMeta').textContent = `${game.category} • ${game.sourceType === 'html' ? 'Standalone HTML' : game.url}`;
+
+      const iframe = document.getElementById('gameIframe');
+      const fallback = document.getElementById('iframeFallback');
+      const extLink = document.getElementById('openExternalLink');
+
+      if (game.sourceType === 'html' && game.htmlCode) {
+        fallback.classList.add('hidden');
+        iframe.removeAttribute('src');
+        iframe.srcdoc = game.htmlCode;
+      } else {
+        iframe.removeAttribute('srcdoc');
+        iframe.src = game.url;
+        extLink.href = game.url;
+        fallback.classList.remove('hidden');
+      }
+
+      document.getElementById('playerModal').classList.remove('hidden');
+    }
+
+    function render() {
+      updateCounts();
+      renderCategories();
+      renderGrid();
+    }
+
+    // Event Wiring
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.onclick = () => {
+        activeNav = btn.dataset.filter;
+        document.querySelectorAll('.nav-btn').forEach(b => {
+          b.className = 'nav-btn flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-900 border border-transparent whitespace-nowrap cursor-pointer';
+        });
+        btn.className = 'nav-btn active flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium bg-indigo-600/15 text-indigo-300 border border-indigo-500/30 whitespace-nowrap cursor-pointer';
+        render();
+      };
+    });
+
+    const syncSearch = (val) => {
+      searchQuery = val;
+      document.getElementById('searchInput').value = val;
+      document.getElementById('mobileSearchInput').value = val;
+      renderGrid();
+    };
+    document.getElementById('searchInput').oninput = e => syncSearch(e.target.value);
+    document.getElementById('mobileSearchInput').oninput = e => syncSearch(e.target.value);
+
+    // Player controls
+    document.getElementById('closePlayerBtn').onclick = () => {
+      document.getElementById('gameIframe').src = 'about:blank';
+      document.getElementById('gameIframe').removeAttribute('srcdoc');
+      document.getElementById('playerModal').classList.add('hidden');
+    };
+    document.getElementById('reloadGameBtn').onclick = () => {
+      if (currentPlayingGame) launchGame(currentPlayingGame.id);
+    };
+    document.getElementById('fullscreenGameBtn').onclick = () => {
+      const wrap = document.getElementById('playerFrameWrap');
+      if (!document.fullscreenElement) wrap.requestFullscreen?.().catch(() => {});
+      else document.exitFullscreen?.().catch(() => {});
+    };
+
+    // Add Game Modal
+    const addModal = document.getElementById('addModal');
+    document.getElementById('openAddModalBtn').onclick = () => addModal.classList.remove('hidden');
+    document.getElementById('closeAddModalBtn').onclick = () => addModal.classList.add('hidden');
+    document.getElementById('cancelAddBtn').onclick = () => addModal.classList.add('hidden');
+
+    document.getElementById('sourceTypeSelect').onchange = e => {
+      const isHtml = e.target.value === 'html';
+      document.getElementById('urlFieldWrap').classList.toggle('hidden', isHtml);
+      document.getElementById('htmlFieldWrap').classList.toggle('hidden', !isHtml);
+    };
+
+    document.getElementById('addGameForm').onsubmit = e => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const sourceType = fd.get('sourceType');
+      const url = (fd.get('url') || '').trim();
+      const htmlCode = (fd.get('htmlCode') || '').trim();
+
+      if (sourceType === 'url' && !url) return showToast('Masukkan URL web game terlebih dahulu.');
+      if (sourceType === 'html' && !htmlCode) return showToast('Masukkan kode HTML terlebih dahulu.');
+
+      library.unshift({
+        id: 'game-' + Date.now(),
+        title: fd.get('title').trim(),
+        icon: (fd.get('icon') || '🕹️').trim(),
+        category: fd.get('category'),
+        sourceType,
+        url,
+        htmlCode,
+        description: (fd.get('description') || '').trim(),
+        builtin: false,
+        favorite: false,
+        plays: 0,
+        lastPlayed: null
+      });
+      saveLibrary();
+      e.target.reset();
+      addModal.classList.add('hidden');
+      render();
+      showToast('Game baru berhasil ditambahkan ke ArcadeHub!');
+    };
+
+    document.getElementById('exportBtn').onclick = () => {
+      const blob = new Blob([JSON.stringify(library, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'arcadehub-library.json';
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast('Koleksi berhasil di-export ke JSON.');
+    };
+
+    document.getElementById('resetLibraryBtn').onclick = () => {
+      library = structuredClone(BUILTIN_GAMES);
+      saveLibrary();
+      render();
+      showToast('Library dikembalikan ke game bawaan.');
+    };
+
+    document.getElementById('toastClose').onclick = () => document.getElementById('toast').classList.add('hidden');
+
+    loadLibrary();
+    render();
+  </script>
+</body>
+</html>
