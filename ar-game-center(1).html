@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101b3b">
+<title>AR Game Center</title>
+<style>
+:root{--bg:#0b1228;--panel:#131f40;--panel2:#1a2a52;--text:#f5f7ff;--muted:#aab6d5;--accent:#70e1c1;--accent2:#8ba7ff}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:radial-gradient(circle at 85% 0%,#263d70 0,transparent 32%),var(--bg);color:var(--text);min-height:100vh}
+header{padding:26px 5vw 18px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:52px;height:52px;border-radius:16px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;color:#102044;font-weight:950;font-size:24px;box-shadow:0 8px 25px #70e1c133}
+h1{font-size:clamp(23px,4vw,34px);margin:0;letter-spacing:.3px}.sub{color:var(--muted);font-size:13px;margin-top:3px}
+button,input,select{font:inherit}.btn{border:0;border-radius:12px;padding:11px 16px;background:var(--accent);color:#102044;font-weight:800;cursor:pointer}.btn:hover{filter:brightness(1.08)}.btn.secondary{background:#293b68;color:white;border:1px solid #405486}
+.hero{margin:8px 5vw 24px;padding:25px clamp(18px,4vw,38px);border:1px solid #344a7c;border-radius:24px;background:linear-gradient(120deg,#1c3260,#172449 70%);position:relative;overflow:hidden}
+.hero:after{content:"🎮";position:absolute;right:5%;top:50%;transform:translateY(-50%);font-size:clamp(60px,12vw,110px);opacity:.17}.hero h2{font-size:clamp(22px,4vw,32px);margin:0 0 8px}.hero p{color:#c4cdea;max-width:600px;margin:0;line-height:1.6}
+main{padding:0 5vw 50px}.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}.search{flex:1;min-width:190px;background:var(--panel);border:1px solid #34466f;border-radius:12px;padding:12px 14px;color:white;outline:none}.search:focus{border-color:var(--accent)}select{background:var(--panel);color:white;border:1px solid #34466f;border-radius:12px;padding:10px 12px}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin:18px 0 14px}.section-head h3{margin:0;font-size:20px}.count{color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:15px}.card{background:linear-gradient(160deg,#19294f,#111c39);border:1px solid #2d416d;border-radius:18px;padding:16px;min-height:190px;display:flex;flex-direction:column;transition:.2s}.card:hover{transform:translateY(-3px);border-color:#6edfc1}.emoji{width:52px;height:52px;border-radius:15px;background:#263b69;display:grid;place-items:center;font-size:27px;margin-bottom:12px}.card h4{font-size:17px;margin:0 0 5px}.card p{font-size:13px;color:var(--muted);line-height:1.45;margin:0 0 14px;flex:1}.tag{font-size:11px;color:#9debd8;background:#214b50;padding:4px 8px;border-radius:20px;align-self:flex-start;margin-bottom:12px}.card-actions{display:flex;gap:8px}.card-actions a,.card-actions button{flex:1;text-align:center;text-decoration:none;border:0;border-radius:10px;padding:9px 10px;font-size:13px;font-weight:750;cursor:pointer}.play{background:var(--accent);color:#102044}.edit{background:#293b68;color:#fff}.empty{padding:35px;text-align:center;color:var(--muted);border:1px dashed #405486;border-radius:16px;grid-column:1/-1}
+footer{text-align:center;color:#8190b5;font-size:12px;padding:0 20px 25px}
+dialog{width:min(440px,calc(100% - 28px));border:1px solid #405486;border-radius:20px;background:#142142;color:white;padding:22px;box-shadow:0 20px 80px #0009}dialog::backdrop{background:#050a18bb}dialog h3{margin:0 0 15px}form label{display:block;font-size:13px;color:#c7d1ed;margin:12px 0 6px}form input,form select{width:100%;padding:11px;border-radius:10px;border:1px solid #405486;background:#0d1832;color:white} .form-actions{display:flex;gap:9px;margin-top:18px}.form-actions button{flex:1}
+.note{font-size:12px;color:#9eaccd;margin-top:12px;line-height:1.5}
+@media(max-width:520px){header{padding-top:20px}.hero{margin-top:4px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{padding:12px;min-height:190px}.card h4{font-size:15px}.card p{font-size:12px}.card-actions{flex-direction:column}.btn{padding:10px 12px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="logo">AR</div><div><h1>AR GAME CENTER</h1><div class="sub">مَرْكَزُ الْأَلْعَابِ — Pusat Kumpulan Game</div></div></div>
+  <button class="btn" id="addTop">＋ Tambah Game</button>
+</header>
+<section class="hero">
+  <h2>Satu tempat untuk semua permainan! 🚀</h2>
+  <p>Kumpulan game edukasi, bahasa Arab, kuis, dan petualangan. Pilih game lalu tekan <b>Mainkan</b>. Kamu juga bisa menambahkan tautan game milikmu sendiri.</p>
+</section>
+<main>
+  <div class="toolbar">
+    <input class="search" id="search" type="search" placeholder="🔎 Cari nama game...">
+    <select id="category"><option value="Semua">Semua kategori</option><option>Bahasa Arab</option><option>Kuis</option><option>Petualangan</option><option>Edukasi</option><option>Lainnya</option></select>
+  </div>
+  <div class="section-head"><h3>🎮 Daftar Game</h3><span class="count" id="count"></span></div>
+  <div class="grid" id="games"></div>
+  <p class="note">Catatan: Game contoh masih berupa kartu. Tekan “Ubah” untuk mengganti tautannya dengan alamat website game yang sebenarnya. Data game yang ditambahkan disimpan di browser perangkat ini.</p>
+</main>
+<footer>AR GAME CENTER · Kumpulan permainan berbasis web</footer>
+<dialog id="gameDialog">
+  <form id="gameForm">
+    <h3 id="dialogTitle">Tambah Game</h3>
+    <input type="hidden" id="gameId">
+    <label for="name">Nama game</label><input id="name" required placeholder="Contoh: Mario Arabic Adventure">
+    <label for="url">Link website game</label><input id="url" type="url" required placeholder="https://...">
+    <label for="cat">Kategori</label><select id="cat"><option>Bahasa Arab</option><option>Kuis</option><option>Petualangan</option><option>Edukasi</option><option>Lainnya</option></select>
+    <label for="desc">Keterangan singkat</label><input id="desc" placeholder="Deskripsi game...">
+    <label for="emoji">Ikon (emoji)</label><input id="emoji" maxlength="4" value="🎮">
+    <div class="form-actions"><button type="button" class="btn secondary" id="cancel">Batal</button><button class="btn" type="submit">Simpan</button></div>
+  </form>
+</dialog>
+<script>
+const starter=[
+ {id:"s1",name:"Mario Arabic Adventure",url:"",cat:"Bahasa Arab",desc:"Petualangan platformer sambil menjawab tantangan bahasa Arab.",emoji:"🍄"},
+ {id:"s2",name:"Arabic Vocabulary",url:"",cat:"Bahasa Arab",desc:"Latihan kosakata bahasa Arab dengan cara menyenangkan.",emoji:"🔤"},
+ {id:"s3",name:"Quiz Battle",url:"",cat:"Kuis",desc:"Uji pengetahuan dan kumpulkan skor tertinggi.",emoji:"⚔️"},
+ {id:"s4",name:"Tartibul Kalimat",url:"",cat:"Bahasa Arab",desc:"Susun kata menjadi kalimat bahasa Arab yang benar.",emoji:"🧩"},
+ {id:"s5",name:"Word Search",url:"",cat:"Edukasi",desc:"Temukan kosakata tersembunyi dalam permainan.",emoji:"🔍"},
+ {id:"s6",name:"Ular Tangga Arab",url:"",cat:"Bahasa Arab",desc:"Naik tangga dan jawab pertanyaan di setiap langkah.",emoji:"🐍"},
+ {id:"s7",name:"Petualangan Angka",url:"",cat:"Petualangan",desc:"Belajar angka melalui tantangan dan permainan.",emoji:"🔢"},
+ {id:"s8",name:"Tebak Gambar",url:"",cat:"Kuis",desc:"Tebak gambar dan temukan jawaban yang tepat.",emoji:"🖼️"},
+ {id:"s9",name:"Memory Match",url:"",cat:"Edukasi",desc:"Cocokkan pasangan kartu untuk melatih ingatan.",emoji:"🧠"},
+ {id:"s10",name:"Arabic Challenge",url:"",cat:"Bahasa Arab",desc:"Tantangan cepat untuk mengasah kemampuan bahasa Arab.",emoji:"🏆"}
+];
+const KEY="arGameCenterItemsV1";
+let games;
+try{games=JSON.parse(localStorage.getItem(KEY))||starter}catch(e){games=starter}
+const el=id=>document.getElementById(id), dialog=el("gameDialog");
+function save(){localStorage.setItem(KEY,JSON.stringify(games));render()}
+function render(){
+ const q=el("search").value.toLowerCase(), c=el("category").value;
+ const shown=games.filter(g=>(c==="Semua"||g.cat===c)&&(g.name.toLowerCase().includes(q)||g.desc.toLowerCase().includes(q)));
+ el("count").textContent=shown.length+" game";
+ el("games").innerHTML=shown.length?shown.map(g=>`<article class="card"><div class="emoji">${safe(g.emoji||"🎮")}</div><span class="tag">${safe(g.cat)}</span><h4>${safe(g.name)}</h4><p>${safe(g.desc||"Game pilihanmu.")}</p><div class="card-actions">${g.url?`<a class="play" href="${safe(g.url)}" target="_blank" rel="noopener">▶ Mainkan</a>`:`<button class="play" onclick="editGame('${g.id}')">＋ Isi Link</button>`}<button class="edit" onclick="editGame('${g.id}')">Ubah</button></div></article>`).join(""):`<div class="empty">Game tidak ditemukan. Coba kata kunci lain atau tambahkan game baru.</div>`;
+}
+function safe(s){return String(s??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
+function openAdd(){el("gameForm").reset();el("gameId").value="";el("emoji").value="🎮";el("dialogTitle").textContent="Tambah Game";dialog.showModal()}
+function editGame(id){const g=games.find(x=>x.id===id);if(!g)return;el("gameId").value=g.id;el("name").value=g.name;el("url").value=g.url||"";el("cat").value=g.cat;el("desc").value=g.desc;el("emoji").value=g.emoji||"🎮";el("dialogTitle").textContent="Ubah Game";dialog.showModal()}
+el("addTop").onclick=openAdd;el("cancel").onclick=()=>dialog.close();el("search").oninput=render;el("category").onchange=render;
+el("gameForm").onsubmit=e=>{e.preventDefault();const id=el("gameId").value;const g={id:id||"g"+Date.now(),name:el("name").value.trim(),url:el("url").value.trim(),cat:el("cat").value,desc:el("desc").value.trim(),emoji:el("emoji").value.trim()||"🎮"};if(id){games=games.map(x=>x.id===id?g:x)}else games.push(g);save();dialog.close()};
+render();
+</script>
+</body>
+</html>
